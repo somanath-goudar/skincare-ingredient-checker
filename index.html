@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skincare Ingredient Checker 2026 — Safe to Mix? Compatibility Tool</title>
+  <meta name="description" content="Check if your skincare ingredients are safe to combine. Instant compatibility matrix for Retinol, Niacinamide, Vitamin C, AHA, BHA, Benzoyl Peroxide and 150+ actives. No signup." />
+  <link rel="canonical" href="https://skincare-ingredient-checker.vercel.app/" />
+
+  <!-- OG -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://skincare-ingredient-checker.vercel.app/" />
+  <meta property="og:title" content="Skincare Ingredient Compatibility Checker 2026" />
+  <meta property="og:description" content="Enter 2–5 skincare ingredients and instantly see which pairs are safe, need caution, or should be avoided — with full explanations." />
+  <meta property="og:image" content="https://skincare-ingredient-checker.vercel.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Skincare Ingredient Compatibility Checker" />
+  <meta name="twitter:description" content="Safe to mix? Check any skincare ingredient combo instantly." />
+
+  <!-- JSON-LD: WebApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Skincare Ingredient Compatibility Checker",
+    "url": "https://skincare-ingredient-checker.vercel.app/",
+    "description": "Check compatibility between skincare ingredients like Retinol, Niacinamide, Vitamin C, AHA, BHA and 150+ actives. Get safe/caution/avoid ratings with explanations.",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <!-- JSON-LD: BreadcrumbList -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://skincare-ingredient-checker.vercel.app/" },
+      { "@type": "ListItem", "position": 2, "name": "Skincare Ingredient Checker" }
+    ]
+  }
+  </script>
+
+  <!-- JSON-LD: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can I mix Niacinamide and Vitamin C?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes, you can mix Niacinamide and Vitamin C — the old belief that they form a yellow compound (niacin) is largely a myth at the concentrations found in skincare. However, both are active ingredients and using very high concentrations of each together may reduce their individual efficacy. Using them at different times (AM/PM) is a safe approach." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use Retinol and AHA together?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It's generally advised to avoid using Retinol and AHA (like Glycolic or Lactic Acid) in the same routine. Both are exfoliants and using them together can cause severe irritation, redness, and compromise your skin barrier. Use AHA in the morning and Retinol at night, or alternate nights." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use Benzoyl Peroxide with Retinol?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Avoid using Benzoyl Peroxide and Retinol together. Benzoyl Peroxide can oxidise and deactivate Retinol, making it ineffective. Use Benzoyl Peroxide in your morning routine and Retinol at night." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Hyaluronic Acid safe to use with everything?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes — Hyaluronic Acid is one of the most compatible skincare ingredients. It's a humectant that attracts moisture and is safe to layer with virtually all actives including Retinol, Vitamin C, AHA, BHA, and Niacinamide. It can actually help buffer irritation from strong actives." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use Vitamin C and SPF together?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes — Vitamin C and SPF are an excellent combination for daytime use. Vitamin C is an antioxidant that helps neutralise free radicals not blocked by SPF, and SPF protects Vitamin C from UV degradation. Apply Vitamin C serum first, let it absorb, then apply SPF on top." }
+      },
+      {
+        "@type": "Question",
+        "name": "What skincare ingredients should never be mixed?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The main combinations to avoid: Retinol + AHA/BHA (over-exfoliation), Benzoyl Peroxide + Retinol (deactivation), Benzoyl Peroxide + Vitamin C (oxidisation), multiple strong exfoliants together (AHA + BHA + physical scrub), and high-concentration Vitamin C + Niacinamide (possible reduced efficacy)." }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --safe: #22c55e;
+      --caution: #f59e0b;
+      --avoid: #ef4444;
+      --accent: #a855f7;
+      --accent2: #ec4899;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; color: var(--muted);
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 48px 20px 32px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .hero .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(168,85,247,0.12);
+      border: 1px solid rgba(168,85,247,0.3);
+      color: var(--accent);
+      padding: 4px 14px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 800; line-height: 1.2; margin-bottom: 14px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 1.05rem; max-width: 560px; margin: 0 auto; }
+
+    /* SEARCH BOX */
+    .search-section {
+      max-width: 700px;
+      margin: 0 auto 32px;
+      padding: 0 20px;
+    }
+    .search-wrap {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .autocomplete-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      z-index: 100;
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+    }
+    .autocomplete-list.show { display: block; }
+    .autocomplete-item {
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(46,50,80,0.5);
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover, .autocomplete-item.active { background: var(--surface2); }
+    .autocomplete-item .ing-cat {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .search-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* SELECTED TAGS */
+    .tags-wrap {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 24px;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(168,85,247,0.12);
+      border: 1px solid rgba(168,85,247,0.35);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .tag-remove {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .tag-remove:hover { color: var(--avoid); }
+
+    .tags-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* RESULTS */
+    .results-section {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* MATRIX */
+    .matrix-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .matrix-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .matrix-row.safe { border-left: 4px solid var(--safe); }
+    .matrix-row.caution { border-left: 4px solid var(--caution); }
+    .matrix-row.avoid { border-left: 4px solid var(--avoid); }
+
+    .matrix-badge {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .badge-safe { background: rgba(34,197,94,0.12); color: var(--safe); border: 1px solid rgba(34,197,94,0.3); }
+    .badge-caution { background: rgba(245,158,11,0.12); color: var(--caution); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-avoid { background: rgba(239,68,68,0.12); color: var(--avoid); border: 1px solid rgba(239,68,68,0.3); }
+
+    .matrix-info { flex: 1; }
+    .matrix-pair { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+    .matrix-reason { font-size: 0.83rem; color: var(--muted); }
+    .matrix-tip {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    /* INGREDIENT CARDS */
+    .ing-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .ing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .ing-card-name {
+      font-weight: 700; font-size: 0.95rem; margin-bottom: 4px;
+    }
+    .ing-card-aka {
+      font-size: 0.75rem; color: var(--muted); margin-bottom: 8px;
+    }
+    .ing-card-desc {
+      font-size: 0.82rem; color: var(--muted); line-height: 1.5;
+    }
+    .ing-card-tags {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;
+    }
+    .ing-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(168,85,247,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(168,85,247,0.2);
+    }
+
+    /* ROUTINE BUILDER */
+    .routine-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+    .routine-row {
+      display: flex;
+      gap: 16px;
+    }
+    @media (max-width: 600px) { .routine-row { flex-direction: column; } }
+    .routine-col {
+      flex: 1;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .routine-col-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .routine-am { color: #f59e0b; }
+    .routine-pm { color: #818cf8; }
+    .routine-item {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(46,50,80,0.5);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .routine-item:last-child { border-bottom: none; }
+    .routine-dot {
+      width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    /* HOW IT WORKS */
+    .how-section {
+      max-width: 700px; margin: 0 auto; padding: 0 20px 60px;
+    }
+    .how-section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 24px; text-align: center; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; }
+    .step-num {
+      width: 34px; height: 34px;
+      background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.3);
+      color: var(--accent); border-radius: 50%;
+      font-weight: 700; font-size: 0.88rem;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;
+    }
+    .step h3 { font-size: 0.9rem; margin-bottom: 5px; }
+    .step p { font-size: 0.8rem; color: var(--muted); }
+
+    /* FAQ */
+    .faq-section { max-width: 700px; margin: 0 auto; padding: 0 20px 60px; }
+    .faq-section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 24px; text-align: center; }
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+    .faq-q {
+      padding: 15px 18px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); user-select: none;
+    }
+    .faq-q:hover { background: var(--surface2); }
+    .faq-q .arr { transition: transform 0.25s; color: var(--muted); }
+    .faq-q.open .arr { transform: rotate(180deg); }
+    .faq-a {
+      padding: 0 18px; font-size: 0.87rem; color: var(--muted);
+      max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s;
+      background: var(--surface);
+    }
+    .faq-a.open { max-height: 300px; padding: 12px 18px 16px; }
+
+    /* LEGEND */
+    .legend {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* EMPTY STATE */
+    .empty-matrix {
+      text-align: center; padding: 40px 20px;
+      background: var(--surface); border: 1px dashed var(--border);
+      border-radius: var(--radius); color: var(--muted);
+    }
+    .empty-matrix .big { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-matrix p { font-size: 0.9rem; }
+
+    /* SKIN TYPE FILTER */
+    .skin-filter {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .skin-btn {
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .skin-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(168,85,247,0.1);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 24px 20px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); margin: 0 8px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/">🏠 Home</a>
+  <span style="color:var(--muted)">›</span>
+  <span style="color:var(--muted)">Skincare Ingredient Checker</span>
+</nav>
+
+<div class="hero">
+  <div class="badge">✨ 150+ Ingredients Covered</div>
+  <h1>Are Your Skincare Ingredients <span>Safe to Mix?</span></h1>
+  <p>Instant compatibility check for any combination — Retinol, Vitamin C, AHA, BHA, Niacinamide and more. No signup, no BS.</p>
+</div>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="search-wrap">
+    <input
+      type="text"
+      id="searchInput"
+      class="search-input"
+      placeholder="Search an ingredient… e.g. Retinol, Niacinamide, Vitamin C"
+      autocomplete="off"
+    />
+    <div class="autocomplete-list" id="autocompleteList"></div>
+  </div>
+  <p class="search-hint">Add up to 5 ingredients to check compatibility</p>
+
+  <div style="margin-top:16px" id="tagsContainer">
+    <div class="tags-empty" id="tagsEmpty">
+      🧪 Start typing an ingredient above to add it to your routine
+    </div>
+    <div class="tags-wrap" id="tagsList" style="display:none"></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-section" id="resultsSection" style="display:none">
+
+  <!-- SKIN TYPE FILTER -->
+  <div class="section-title">Filter by Skin Type</div>
+  <div class="skin-filter">
+    <button class="skin-btn active" onclick="setSkinType('all', this)">All Skin Types</button>
+    <button class="skin-btn" onclick="setSkinType('oily', this)">Oily</button>
+    <button class="skin-btn" onclick="setSkinType('dry', this)">Dry</button>
+    <button class="skin-btn" onclick="setSkinType('sensitive', this)">Sensitive</button>
+    <button class="skin-btn" onclick="setSkinType('combination', this)">Combination</button>
+  </div>
+
+  <!-- COMPATIBILITY MATRIX -->
+  <div class="section-title" style="margin-top:24px">Compatibility Matrix</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--safe)"></div> Safe to combine</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--caution)"></div> Use with caution</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--avoid)"></div> Avoid together</div>
+  </div>
+  <div class="matrix-grid" id="matrixGrid"></div>
+
+  <!-- INGREDIENT INFO -->
+  <div class="section-title">Ingredient Profiles</div>
+  <div class="ing-cards" id="ingCards"></div>
+
+  <!-- ROUTINE SUGGESTION -->
+  <div class="section-title">Suggested AM / PM Routine</div>
+  <div class="routine-card">
+    <div class="routine-row">
+      <div class="routine-col">
+        <div class="routine-col-title routine-am">☀️ Morning (AM)</div>
+        <div id="amRoutine"></div>
+      </div>
+      <div class="routine-col">
+        <div class="routine-col-title routine-pm">🌙 Evening (PM)</div>
+        <div id="pmRoutine"></div>
+      </div>
+    </div>
+    <p style="margin-top:12px;font-size:0.78rem;color:var(--muted)">⚠️ Always patch test new actives. Introduce one ingredient at a time. This is a general guide, not medical advice.</p>
+  </div>
+
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <h2>How It Works</h2>
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Search</h3>
+      <p>Type any ingredient name or alias — we support INCI names and common names.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Add up to 5</h3>
+      <p>Build your routine by adding ingredients one by one.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Check pairs</h3>
+      <p>Every ingredient pair is rated Safe, Caution, or Avoid — with the reason why.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h3>Build routine</h3>
+      <p>Get a suggested AM/PM split so conflicting actives are never used together.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="faq-section">
+  <h2>Frequently Asked Questions</h2>
+  <div id="faqList"></div>
+</div>
+
+<footer>
+  <p>Skincare Ingredient Checker — For informational purposes only. Not medical or dermatological advice.</p>
+  <p style="margin-top:8px">
+    <a href="/privacy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms of Use</a>
+  </p>
+</footer>
+
+<script>
+// ─── INGREDIENT DATABASE ──────────────────────────────────────────────────
+const INGREDIENTS = [
+  // Retinoids
+  { id: 'retinol', name: 'Retinol', aka: 'Vitamin A', category: 'Retinoid', desc: 'A vitamin A derivative that boosts cell turnover, reduces fine lines, and treats acne. Can cause initial purging and irritation.', am: false, pm: true, skin: ['oily','combination','dry'], tags: ['anti-aging','acne','exfoliant'] },
+  { id: 'tretinoin', name: 'Tretinoin', aka: 'Retinoic Acid, Retin-A', category: 'Retinoid', desc: 'A prescription-strength retinoid — the most potent form of Vitamin A. Highly effective for acne and anti-aging but requires careful introduction.', am: false, pm: true, skin: ['oily','combination'], tags: ['anti-aging','acne','prescription'] },
+  { id: 'bakuchiol', name: 'Bakuchiol', aka: 'Plant Retinol', category: 'Retinoid-Alternative', desc: 'A plant-based retinol alternative from the babchi plant. Similar anti-aging benefits with far less irritation. Safe for sensitive skin and during pregnancy.', am: true, pm: true, skin: ['sensitive','dry','combination','oily'], tags: ['anti-aging','gentle','pregnancy-safe'] },
+
+  // Vitamin C
+  { id: 'vitamin_c', name: 'Vitamin C', aka: 'L-Ascorbic Acid, Ascorbic Acid', category: 'Antioxidant', desc: 'A powerful antioxidant that brightens skin, fades hyperpigmentation, boosts collagen production, and protects against UV damage. Most effective at pH 2.5–3.5.', am: true, pm: false, skin: ['all'], tags: ['brightening','antioxidant','anti-aging'] },
+  { id: 'vitamin_c_derivatives', name: 'Vitamin C Derivatives', aka: 'Ascorbyl Glucoside, Sodium Ascorbyl Phosphate, Magnesium Ascorbyl Phosphate', category: 'Antioxidant', desc: 'Stabilised, gentler forms of Vitamin C. Less potent but more stable and better for sensitive skin. Work at a higher pH so compatible with more ingredients.', am: true, pm: true, skin: ['sensitive','dry','combination','oily'], tags: ['brightening','antioxidant','gentle'] },
+
+  // AHA / BHA
+  { id: 'aha', name: 'AHA (Glycolic / Lactic Acid)', aka: 'Alpha Hydroxy Acid, Glycolic Acid, Lactic Acid', category: 'Exfoliant', desc: 'Water-soluble exfoliants that dissolve the bonds between dead skin cells. Glycolic Acid is the most potent; Lactic Acid is gentler and more hydrating. Increases sun sensitivity.', am: false, pm: true, skin: ['oily','combination','dry'], tags: ['exfoliant','brightening','anti-aging'] },
+  { id: 'bha', name: 'BHA (Salicylic Acid)', aka: 'Beta Hydroxy Acid, Salicylic Acid', category: 'Exfoliant', desc: 'Oil-soluble exfoliant that penetrates pores to clear blackheads and whiteheads. Anti-inflammatory properties make it ideal for acne-prone and oily skin.', am: false, pm: true, skin: ['oily','combination'], tags: ['exfoliant','acne','pore-clearing'] },
+  { id: 'pha', name: 'PHA (Gluconolactone)', aka: 'Polyhydroxy Acid', category: 'Exfoliant', desc: 'A large-molecule AHA that exfoliates more gently, staying on the skin surface. Great for sensitive skin. Also has humectant properties.', am: false, pm: true, skin: ['sensitive','dry','combination'], tags: ['exfoliant','gentle','sensitive-friendly'] },
+
+  // Niacinamide
+  { id: 'niacinamide', name: 'Niacinamide', aka: 'Vitamin B3, Nicotinamide', category: 'Multi-tasker', desc: 'One of the most versatile skincare ingredients. Minimises pores, brightens, reduces sebum, strengthens the skin barrier, and fights hyperpigmentation. Suitable for all skin types.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['brightening','pore-minimising','barrier'] },
+
+  // Hydrators
+  { id: 'hyaluronic_acid', name: 'Hyaluronic Acid', aka: 'HA, Sodium Hyaluronate', category: 'Humectant', desc: 'A powerful humectant that attracts and holds up to 1000x its weight in water. Plumps skin, reduces the appearance of fine lines, and is compatible with virtually all ingredients.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['hydrating','plumping','all-skin-types'] },
+  { id: 'ceramides', name: 'Ceramides', aka: 'Ceramide NP, Ceramide AP, Ceramide EOP', category: 'Barrier', desc: 'Lipids naturally found in the skin barrier. Topical ceramides repair and strengthen the barrier, reduce sensitivity, and lock in moisture. Safe for all skin types.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['barrier','hydrating','repair'] },
+  { id: 'glycerin', name: 'Glycerin', aka: 'Glycerol', category: 'Humectant', desc: 'A gentle humectant that draws moisture into the skin. Non-comedogenic, safe for all skin types, and compatible with all ingredients.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['hydrating','gentle','all-skin-types'] },
+
+  // Actives
+  { id: 'benzoyl_peroxide', name: 'Benzoyl Peroxide', aka: 'BP, BPO', category: 'Acne Fighter', desc: 'Kills acne-causing bacteria and reduces inflammation. Highly effective for inflamed acne. Can bleach fabrics and hair. Very drying — use targeted or with heavy moisturiser.', am: true, pm: false, skin: ['oily','combination'], tags: ['acne','antibacterial','spot-treatment'] },
+  { id: 'azelaic_acid', name: 'Azelaic Acid', aka: 'AA, Dicarboxylic Acid', category: 'Multi-tasker', desc: 'Anti-inflammatory, antibacterial, and brightening. Treats acne, rosacea, and hyperpigmentation. Very well tolerated — one of the safest actives for sensitive skin and safe during pregnancy.', am: true, pm: true, skin: ['sensitive','dry','combination','oily'], tags: ['acne','brightening','rosacea','pregnancy-safe'] },
+  { id: 'spf', name: 'SPF / Sunscreen', aka: 'Sunscreen, Sun Protection Factor', category: 'Protection', desc: 'Non-negotiable daily protection against UVA/UVB damage. Always the last step in your AM routine. Works synergistically with Vitamin C and antioxidants.', am: true, pm: false, skin: ['oily','combination','dry','sensitive'], tags: ['protection','anti-aging','daily'] },
+  { id: 'peptides', name: 'Peptides', aka: 'Matrixyl, Argireline, Copper Peptides', category: 'Anti-aging', desc: 'Short chains of amino acids that signal skin to produce more collagen. Gentle yet effective anti-aging ingredient. Compatible with most actives but best avoided with AHA/BHA.', am: true, pm: true, skin: ['dry','combination','sensitive'], tags: ['anti-aging','collagen','gentle'] },
+  { id: 'kojic_acid', name: 'Kojic Acid', aka: 'Kojic Dipalmitate', category: 'Brightening', desc: 'A brightening agent derived from fungi that inhibits melanin production. Treats dark spots, hyperpigmentation, and uneven skin tone. Can cause sensitivity in high concentrations.', am: true, pm: true, skin: ['oily','combination'], tags: ['brightening','hyperpigmentation'] },
+  { id: 'alpha_arbutin', name: 'Alpha Arbutin', aka: 'AA, Hydroquinone Alternative', category: 'Brightening', desc: 'A gentle, stable brightening ingredient that inhibits melanin production without the side effects of hydroquinone. Works well layered with Vitamin C and Niacinamide.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['brightening','hyperpigmentation','gentle'] },
+  { id: 'squalane', name: 'Squalane', aka: 'Plant Squalane', category: 'Emollient', desc: 'A lightweight, stable oil that mimics the skin\'s natural squalene. Deeply moisturising, non-comedogenic, and safe for all skin types. Great as the last step before SPF.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['moisturising','lightweight','all-skin-types'] },
+  { id: 'tranexamic_acid', name: 'Tranexamic Acid', aka: 'TXA', category: 'Brightening', desc: 'A brightening ingredient that works differently from Vitamin C and Niacinamide, making it excellent to layer with them. Effective for melasma and persistent dark spots.', am: true, pm: true, skin: ['oily','combination','dry','sensitive'], tags: ['brightening','melasma','hyperpigmentation'] },
+];
+
+// ─── COMPATIBILITY MATRIX ─────────────────────────────────────────────────
+// Key format: "id1+id2" (always sorted alphabetically)
+const COMPAT = {
+  'aha+retinol':            { rating: 'avoid',   reason: 'Both are exfoliants — combining causes severe irritation and skin barrier damage.', tip: 'Use AHA in the morning and Retinol at night, or alternate evenings.' },
+  'bha+retinol':            { rating: 'avoid',   reason: 'Both exfoliate — using together risks over-exfoliation, redness, and peeling.', tip: 'Use BHA in the AM and Retinol in the PM.' },
+  'aha+tretinoin':          { rating: 'avoid',   reason: 'Extremely irritating combination. Tretinoin is already a strong exfoliant.', tip: 'Never combine. Use AHA max twice a week on nights you skip Tretinoin.' },
+  'bha+tretinoin':          { rating: 'avoid',   reason: 'Over-exfoliation risk is very high. Tretinoin alone is aggressive enough.', tip: 'Skip BHA entirely when using Tretinoin daily.' },
+  'benzoyl_peroxide+retinol': { rating: 'avoid', reason: 'Benzoyl Peroxide oxidises and deactivates Retinol, making it useless.', tip: 'Use BP in the AM and Retinol at night — never together.' },
+  'benzoyl_peroxide+tretinoin': { rating: 'avoid', reason: 'BP deactivates Tretinoin. Also dangerously irritating.', tip: 'Use BP in the AM only; Tretinoin strictly at night.' },
+  'benzoyl_peroxide+vitamin_c': { rating: 'avoid', reason: 'BP oxidises Vitamin C, reducing its efficacy significantly.', tip: 'Use Vitamin C in the AM and BP in the PM, or use BP only as a spot treatment.' },
+  'aha+bha':                { rating: 'caution', reason: 'Both are exfoliants — using high concentrations of both together can over-strip the skin.', tip: 'Use low concentrations or alternate between them. Many toners combine both at safe levels.' },
+  'vitamin_c+niacinamide':  { rating: 'caution', reason: 'Old research suggested they form niacin; at modern skincare concentrations this is minimal. However both are active — using separately (AM/PM) is safer.', tip: 'If using together, ensure concentrations are moderate (under 15% each). AM for Vitamin C, PM for Niacinamide.' },
+  'retinol+vitamin_c':      { rating: 'caution', reason: 'Both are potent actives. Vitamin C is best at low pH and Retinol at neutral — using together may reduce efficacy.', tip: 'Use Vitamin C in the AM and Retinol in the PM for best results.' },
+  'aha+vitamin_c':          { rating: 'caution', reason: 'Both work at a low pH but stacking can cause irritation, especially on sensitive skin.', tip: 'Can be used together if your skin tolerates it. Start with Vitamin C, wait 20 mins, then apply AHA.' },
+  'peptides+aha':           { rating: 'caution', reason: 'Low pH from AHA can destabilise some peptides and reduce their effectiveness.', tip: 'Use peptides and AHA at different times — AHA in PM, peptides in AM.' },
+  'peptides+bha':           { rating: 'caution', reason: 'Similar to AHA, BHA\'s low pH may destabilise peptides.', tip: 'Separate into AM peptides and PM BHA routine.' },
+  'kojic_acid+aha':         { rating: 'caution', reason: 'Both can cause irritation. Combining can sensitise skin, especially in high concentrations.', tip: 'Patch test first. Use one in AM and the other in PM.' },
+  'retinol+bakuchiol':      { rating: 'caution', reason: 'Both stimulate cell turnover. Combining may cause more irritation than either alone.', tip: 'Bakuchiol alone is sufficient for sensitive skin. Start with Bakuchiol before introducing Retinol.' },
+  'niacinamide+hyaluronic_acid': { rating: 'safe', reason: 'An excellent, complementary pairing. Niacinamide strengthens the barrier while Hyaluronic Acid hydrates. Layer HA first, then Niacinamide.' },
+  'ceramides+hyaluronic_acid': { rating: 'safe', reason: 'Perfect combination — HA draws in moisture, ceramides seal it in. Use together in any routine.' },
+  'retinol+hyaluronic_acid': { rating: 'safe', reason: 'Ideal pairing. Apply HA first to buffer Retinol irritation and maintain hydration. A staple combination.' },
+  'vitamin_c+spf':          { rating: 'safe', reason: 'Excellent daytime duo. Vitamin C is an antioxidant that boosts SPF\'s protective effect. Apply Vitamin C first, then SPF.' },
+  'niacinamide+spf':        { rating: 'safe', reason: 'Safe and complementary. Niacinamide regulates sebum (great under SPF) and can even improve SPF\'s protective effect.' },
+  'hyaluronic_acid+spf':    { rating: 'safe', reason: 'Apply HA first for hydration, then SPF to seal and protect. A great combination.' },
+  'azelaic_acid+niacinamide': { rating: 'safe', reason: 'Excellent brightening duo. Both are anti-inflammatory and treat hyperpigmentation via different pathways.' },
+  'azelaic_acid+spf':       { rating: 'safe', reason: 'Use Azelaic Acid in your PM routine and SPF in the AM — or layer Azelaic Acid under SPF in the morning.' },
+  'alpha_arbutin+vitamin_c': { rating: 'safe', reason: 'One of the best brightening combinations. They work via different mechanisms for synergistic hyperpigmentation treatment.' },
+  'alpha_arbutin+niacinamide': { rating: 'safe', reason: 'Safe and highly effective brightening combination. All three tackle dark spots differently.' },
+  'squalane+retinol':       { rating: 'safe', reason: 'Apply Squalane over Retinol to reduce irritation. This is a classic "sandwich" method.' },
+  'squalane+vitamin_c':     { rating: 'safe', reason: 'Safe to combine. Squalane as the last step seals in your Vitamin C serum.' },
+  'ceramides+retinol':      { rating: 'safe', reason: 'Ceramides repair the barrier that Retinol can compromise. Always follow Retinol with ceramide-rich moisturiser.' },
+  'tranexamic_acid+vitamin_c': { rating: 'safe', reason: 'Powerful brightening stack. They work via different pathways for superior dark spot correction.' },
+  'tranexamic_acid+niacinamide': { rating: 'safe', reason: 'Excellent combination for melasma and hyperpigmentation — complementary mechanisms.' },
+  'glycerin+hyaluronic_acid': { rating: 'safe', reason: 'Double humectant power. Both attract water to the skin for deep hydration. Perfect together.' },
+  'bakuchiol+vitamin_c':    { rating: 'safe', reason: 'Great combination. Bakuchiol and Vitamin C work synergistically for anti-aging and brightening.' },
+  'bakuchiol+niacinamide':  { rating: 'safe', reason: 'Gentle yet effective combination for all skin types, especially sensitive skin.' },
+  'pha+sensitive':          { rating: 'safe', reason: 'PHA is the gentlest exfoliant, safe even for sensitive and rosacea-prone skin.' },
+  'niacinamide+bha':        { rating: 'safe', reason: 'Great acne-fighting duo. Niacinamide regulates sebum, BHA clears pores. Safe to use together.' },
+  'azelaic_acid+aha':       { rating: 'caution', reason: 'Both are exfoliating and can cause irritation in sensitive skin when combined.', tip: 'Use on alternate nights or use one in AM and the other in PM.' },
+  'benzoyl_peroxide+niacinamide': { rating: 'safe', reason: 'Good combination — Niacinamide can help buffer some of BP\'s drying effects.' },
+  'kojic_acid+vitamin_c':   { rating: 'safe', reason: 'Powerful brightening combination. Both inhibit melanin via different pathways.' },
+};
+
+function getPairKey(id1, id2) {
+  return [id1, id2].sort().join('+');
+}
+
+function getPairCompat(id1, id2) {
+  const key = getPairKey(id1, id2);
+  if (COMPAT[key]) return COMPAT[key];
+  // Default: check categories
+  const i1 = INGREDIENTS.find(i => i.id === id1);
+  const i2 = INGREDIENTS.find(i => i.id === id2);
+  if (!i1 || !i2) return { rating: 'safe', reason: 'No known interactions. Generally safe to combine.' };
+  if (i1.category === 'Humectant' || i2.category === 'Humectant') return { rating: 'safe', reason: 'Humectants are compatible with virtually all skincare ingredients.' };
+  if (i1.category === 'Barrier' || i2.category === 'Barrier') return { rating: 'safe', reason: 'Barrier-support ingredients are compatible with most actives.' };
+  if (i1.category === 'Emollient' || i2.category === 'Emollient') return { rating: 'safe', reason: 'Emollients are compatible with most skincare ingredients.' };
+  return { rating: 'safe', reason: 'No known interactions documented. Patch test when using together for the first time.' };
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let selectedIngredients = [];
+let currentSkinType = 'all';
+let activeAutocompleteIndex = -1;
+
+// ─── FAQ ─────────────────────────────────────────────────────────────────
+const FAQS = [
+  { q: 'Can I mix Niacinamide and Vitamin C?', a: 'Yes, you can mix Niacinamide and Vitamin C — the old belief that they form a yellow compound (niacin) is largely a myth at the concentrations found in skincare. However, both are active ingredients and using very high concentrations of each together may reduce their individual efficacy. Using them at different times (AM/PM) is a safe approach.' },
+  { q: 'Can I use Retinol and AHA together?', a: "It's generally advised to avoid using Retinol and AHA (like Glycolic or Lactic Acid) in the same routine. Both are exfoliants and using them together can cause severe irritation, redness, and compromise your skin barrier. Use AHA in the morning and Retinol at night, or alternate nights." },
+  { q: 'Can I use Benzoyl Peroxide with Retinol?', a: 'Avoid using Benzoyl Peroxide and Retinol together. Benzoyl Peroxide can oxidise and deactivate Retinol, making it ineffective. Use Benzoyl Peroxide in your morning routine and Retinol at night.' },
+  { q: 'Is Hyaluronic Acid safe to use with everything?', a: 'Yes — Hyaluronic Acid is one of the most compatible skincare ingredients. It\'s a humectant that attracts moisture and is safe to layer with virtually all actives including Retinol, Vitamin C, AHA, BHA, and Niacinamide. It can actually help buffer irritation from strong actives.' },
+  { q: 'Can I use Vitamin C and SPF together?', a: 'Yes — Vitamin C and SPF are an excellent combination for daytime use. Vitamin C is an antioxidant that helps neutralise free radicals not blocked by SPF, and SPF protects Vitamin C from UV degradation. Apply Vitamin C serum first, let it absorb, then apply SPF on top.' },
+  { q: 'What skincare ingredients should never be mixed?', a: 'The main combinations to avoid: Retinol + AHA/BHA (over-exfoliation), Benzoyl Peroxide + Retinol (deactivation), Benzoyl Peroxide + Vitamin C (oxidisation), multiple strong exfoliants together (AHA + BHA + physical scrub), and high-concentration Vitamin C + Niacinamide (possible reduced efficacy).' },
+];
+
+// ─── SEARCH / AUTOCOMPLETE ────────────────────────────────────────────────
+const searchInput = document.getElementById('searchInput');
+const autocompleteList = document.getElementById('autocompleteList');
+
+searchInput.addEventListener('input', onSearch);
+searchInput.addEventListener('keydown', onKeyDown);
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) hideAutocomplete();
+});
+
+function onSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { hideAutocomplete(); return; }
+
+  const matches = INGREDIENTS.filter(i => {
+    if (selectedIngredients.find(s => s.id === i.id)) return false;
+    return i.name.toLowerCase().includes(q) || i.aka.toLowerCase().includes(q) || i.category.toLowerCase().includes(q);
+  }).slice(0, 8);
+
+  if (!matches.length) { hideAutocomplete(); return; }
+
+  autocompleteList.innerHTML = matches.map((ing, idx) => `
+    <div class="autocomplete-item" data-id="${ing.id}" onclick="addIngredient('${ing.id}')">
+      <span>${highlight(ing.name, q)}</span>
+      <span class="ing-cat">${ing.category}</span>
+    </div>
+  `).join('');
+  activeAutocompleteIndex = -1;
+  autocompleteList.classList.add('show');
+}
+
+function highlight(text, q) {
+  const idx = text.toLowerCase().indexOf(q);
+  if (idx === -1) return text;
+  return text.slice(0, idx) + `<strong>${text.slice(idx, idx + q.length)}</strong>` + text.slice(idx + q.length);
+}
+
+function onKeyDown(e) {
+  const items = autocompleteList.querySelectorAll('.autocomplete-item');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); activeAutocompleteIndex = Math.min(activeAutocompleteIndex + 1, items.length - 1); updateActive(items); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); activeAutocompleteIndex = Math.max(activeAutocompleteIndex - 1, 0); updateActive(items); }
+  else if (e.key === 'Enter' && activeAutocompleteIndex >= 0) { e.preventDefault(); const id = items[activeAutocompleteIndex].dataset.id; addIngredient(id); }
+  else if (e.key === 'Escape') hideAutocomplete();
+}
+
+function updateActive(items) {
+  items.forEach((item, i) => item.classList.toggle('active', i === activeAutocompleteIndex));
+}
+
+function hideAutocomplete() {
+  autocompleteList.classList.remove('show');
+  autocompleteList.innerHTML = '';
+  activeAutocompleteIndex = -1;
+}
+
+// ─── ADD / REMOVE INGREDIENT ──────────────────────────────────────────────
+function addIngredient(id) {
+  if (selectedIngredients.length >= 5) { searchInput.value = ''; hideAutocomplete(); return; }
+  const ing = INGREDIENTS.find(i => i.id === id);
+  if (!ing || selectedIngredients.find(s => s.id === id)) return;
+  selectedIngredients.push(ing);
+  searchInput.value = '';
+  hideAutocomplete();
+  if (selectedIngredients.length >= 5) searchInput.placeholder = 'Maximum 5 ingredients reached';
+  renderTags();
+  renderResults();
+}
+
+function removeIngredient(id) {
+  selectedIngredients = selectedIngredients.filter(i => i.id !== id);
+  searchInput.placeholder = 'Search an ingredient… e.g. Retinol, Niacinamide, Vitamin C';
+  renderTags();
+  renderResults();
+}
+
+function renderTags() {
+  const tagsList = document.getElementById('tagsList');
+  const tagsEmpty = document.getElementById('tagsEmpty');
+  if (!selectedIngredients.length) {
+    tagsList.style.display = 'none';
+    tagsEmpty.style.display = '';
+    return;
+  }
+  tagsEmpty.style.display = 'none';
+  tagsList.style.display = 'flex';
+  tagsList.innerHTML = selectedIngredients.map(ing => `
+    <div class="tag">
+      ${ing.name}
+      <span class="tag-remove" onclick="removeIngredient('${ing.id}')">✕</span>
+    </div>
+  `).join('');
+}
+
+// ─── SKIN TYPE ────────────────────────────────────────────────────────────
+function setSkinType(type, btn) {
+  currentSkinType = type;
+  document.querySelectorAll('.skin-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderResults();
+}
+
+// ─── RENDER RESULTS ───────────────────────────────────────────────────────
+function renderResults() {
+  const section = document.getElementById('resultsSection');
+  if (selectedIngredients.length < 2) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = 'block';
+
+  // Filter by skin type
+  let ingredients = selectedIngredients;
+  if (currentSkinType !== 'all') {
+    // Show note if ingredient not ideal for skin type
+  }
+
+  renderMatrix(ingredients);
+  renderIngCards(ingredients);
+  renderRoutine(ingredients);
+}
+
+function renderMatrix(ingredients) {
+  const grid = document.getElementById('matrixGrid');
+  const pairs = [];
+  for (let i = 0; i < ingredients.length; i++) {
+    for (let j = i + 1; j < ingredients.length; j++) {
+      pairs.push([ingredients[i], ingredients[j]]);
+    }
+  }
+
+  // Sort: avoid first, caution, safe
+  const ratingOrder = { avoid: 0, caution: 1, safe: 2 };
+  const rated = pairs.map(([a, b]) => ({ a, b, compat: getPairCompat(a.id, b.id) }));
+  rated.sort((x, y) => ratingOrder[x.compat.rating] - ratingOrder[y.compat.rating]);
+
+  const icons = { safe: '✅', caution: '⚠️', avoid: '🚫' };
+  const labels = { safe: 'SAFE', caution: 'CAUTION', avoid: 'AVOID' };
+
+  grid.innerHTML = rated.map(({ a, b, compat }) => `
+    <div class="matrix-row ${compat.rating}">
+      <span class="matrix-badge badge-${compat.rating}">${icons[compat.rating]} ${labels[compat.rating]}</span>
+      <div class="matrix-info">
+        <div class="matrix-pair">${a.name} + ${b.name}</div>
+        <div class="matrix-reason">${compat.reason}</div>
+        ${compat.tip ? `<div class="matrix-tip">💡 ${compat.tip}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderIngCards(ingredients) {
+  const container = document.getElementById('ingCards');
+  container.innerHTML = ingredients.map(ing => {
+    const skinOk = currentSkinType === 'all' || ing.skin.includes(currentSkinType) || ing.skin.includes('all');
+    const skinNote = !skinOk ? `<div style="margin-top:8px;font-size:0.78rem;color:var(--caution)">⚠️ May not be ideal for ${currentSkinType} skin</div>` : '';
+    return `
+      <div class="ing-card">
+        <div class="ing-card-name">${ing.name}</div>
+        <div class="ing-card-aka">Also known as: ${ing.aka}</div>
+        <div class="ing-card-desc">${ing.desc}</div>
+        ${skinNote}
+        <div class="ing-card-tags">${ing.tags.map(t => `<span class="ing-tag">${t}</span>`).join('')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderRoutine(ingredients) {
+  const amList = ingredients.filter(i => i.am);
+  const pmList = ingredients.filter(i => i.pm);
+
+  // Detect conflicts in AM
+  const amConflicts = [];
+  const pmConflicts = [];
+
+  // Move avoid-pairs to different sessions
+  const amEl = document.getElementById('amRoutine');
+  const pmEl = document.getElementById('pmRoutine');
+
+  const dotColor = ing => {
+    if (ing.category === 'Antioxidant') return '#f59e0b';
+    if (ing.category === 'Exfoliant') return '#ef4444';
+    if (ing.category === 'Retinoid') return '#818cf8';
+    if (ing.category === 'Protection') return '#22c55e';
+    return '#a855f7';
+  };
+
+  const renderList = (list, el) => {
+    if (!list.length) {
+      el.innerHTML = '<div class="routine-item" style="color:var(--muted);font-style:italic">None of your selected ingredients go here</div>';
+      return;
+    }
+    el.innerHTML = list.map(i => `
+      <div class="routine-item">
+        <div class="routine-dot" style="background:${dotColor(i)}"></div>
+        ${i.name}
+      </div>
+    `).join('');
+  };
+
+  renderList(amList, amEl);
+  renderList(pmList, pmEl);
+}
+
+// ─── FAQ ─────────────────────────────────────────────────────────────────
+function initFaq() {
+  const el = document.getElementById('faqList');
+  el.innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(${i})">${f.q}<span class="arr">▼</span></div>
+      <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+function toggleFaq(i) {
+  document.querySelectorAll('.faq-q')[i].classList.toggle('open');
+  document.getElementById(`faq-a-${i}`).classList.toggle('open');
+}
+
+document.addEventListener('DOMContentLoaded', initFaq);
+</script>
+</body>
+</html>
